@@ -1,0 +1,35 @@
+<c-vars :problem="None" :status="None" title="" detail="" type_uri="" code="" request_id="" :retry_after="None" :errors="None" css_class="" />
+{% load paymos_cotton %}
+{% paymos_problem_alert_vm problem=problem status=status title=title detail=detail type_uri=type_uri code=code request_id=request_id retry_after=retry_after errors=errors css_class=css_class as vm %}
+<div
+  role="alert"
+  data-paymos-component="problem-alert"
+  data-paymos-status="{{ vm.status }}"
+  data-paymos-code="{{ vm.code }}"
+  data-paymos-type="{{ vm.type_uri }}"
+  class="paymos-problem-alert paymos-problem-alert--{{ vm.category }}{% if vm.css_class %} {{ vm.css_class }}{% endif %}"
+>
+  <div class="paymos-problem-alert__header">
+    <strong class="paymos-problem-alert__title">{{ vm.title }}</strong>
+    <span class="paymos-problem-alert__meta">HTTP {{ vm.status }} &middot; {{ vm.code }}</span>
+  </div>
+  <p class="paymos-problem-alert__detail">{{ vm.detail }}</p>
+  {% if vm.field_errors %}
+  <ul class="paymos-problem-alert__errors">
+    {% for err in vm.field_errors %}
+    <li class="paymos-problem-alert__error-item">
+      <strong class="paymos-problem-alert__error-field">{{ err.field }}</strong>: {{ err.message }}{% if err.code %} ({{ err.code }}){% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <footer class="paymos-problem-alert__footer">
+    {% if vm.has_docs_link %}
+    <a href="{{ vm.type_uri }}" rel="noopener noreferrer" class="paymos-problem-alert__docs-link">Error reference</a>
+    {% else %}
+    <span class="paymos-problem-alert__type">{{ vm.type_uri }}</span>
+    {% endif %}
+    {% if vm.request_id %}<span class="paymos-problem-alert__request-id">Request ID: {{ vm.request_id }}</span>{% endif %}
+    {% if vm.retry_after != None %}<span class="paymos-problem-alert__retry-after">Retry after {{ vm.retry_after }}s</span>{% endif %}
+  </footer>
+</div>

@@ -1,0 +1,24 @@
+<c-vars mode="deposit" currency="" :networks="None" :show_chain_id="False" css_class="" />
+{% load paymos_cotton %}
+{% paymos_network_badges_vm mode=mode currency=currency networks=networks show_chain_id=show_chain_id css_class=css_class as vm %}
+<ul
+  data-paymos-component="network-badges"
+  data-paymos-mode="{{ vm.mode }}"
+  data-paymos-count="{{ vm.count }}"
+  {% if vm.currency %}data-paymos-currency="{{ vm.currency }}"{% endif %}
+  class="paymos-network-badges{% if vm.css_class %} {{ vm.css_class }}{% endif %}"
+>
+  {% for net in vm.networks %}
+  <li
+    data-paymos-network="{{ net.code }}"
+    data-paymos-chain-id="{{ net.chain_id }}"
+    data-paymos-deposit-only="{% if net.deposit_only %}true{% else %}false{% endif %}"
+    class="paymos-network-badge{% if net.deposit_only %} paymos-network-badge--deposit-only{% endif %}"
+  >
+    <span class="paymos-network-badge__code">{{ net.code }}</span>
+    <span class="paymos-network-badge__name">{{ net.display_name }}</span>
+    {% if net.deposit_only %}<span class="paymos-network-badge__tag">Deposit only</span>{% endif %}
+    {% if vm.show_chain_id %}<span class="paymos-network-badge__chain-id">{{ net.chain_id }}</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>

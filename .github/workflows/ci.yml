@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify standalone zero-dependency pure-Python core (without Django or django-cotton)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pytest>=8.0.0"
+          PYTHONPATH=src pytest -W error -v \
+            tests/test_conformance_vectors.py \
+            tests/test_redactor_hardening.py \
+            tests/test_client_ssrf_and_wire.py \
+            tests/test_webhook_and_reconciler.py \
+            tests/test_component_contexts_core.py
+
+      - name: Install package with Django Cotton and dev dependencies
+        run: python -m pip install -e ".[django,dev]"
+
+      - name: Lint with pyflakes
+        run: pyflakes src/django_cotton_paymos tests
+
+      - name: Run full pytest suite (including live Django Cotton rendering) with warnings as errors
+        run: pytest -W error -v
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Validate distribution metadata with twine
+        run: twine check --strict dist/*
+
+      - name: Verify isolated sdist install (pure core + Django Cotton)
+        run: |
+          SDIST=$(ls dist/*.tar.gz)
+          python -m venv /tmp/sdist-core-venv
+          /tmp/sdist-core-venv/bin/python -m pip install --upgrade pip
+          /tmp/sdist-core-venv/bin/python -m pip install "${SDIST}" "pytest>=8.0.0"
+          /tmp/sdist-core-venv/bin/pytest -W error -v \
+            tests/test_conformance_vectors.py \
+            tests/test_redactor_hardening.py \
+            tests/test_client_ssrf_and_wire.py \
+            tests/test_webhook_and_reconciler.py \
+            tests/test_component_contexts_core.py
+          python -m venv /tmp/sdist-django-venv
+          /tmp/sdist-django-venv/bin/python -m pip install --upgrade pip
+          /tmp/sdist-django-venv/bin/python -m pip install "${SDIST}[django]" "pytest>=8.0.0"
+          /tmp/sdist-django-venv/bin/pytest -W error -v tests

@@ -1,0 +1,77 @@
+<c-vars :invoice="None" invoice_id="" status="" amount="" currency="" network="" order_amount="" order_currency="" checkout_url="" :expires_at="None" :paid_late="False" :is_test="False" title="Paymos Payment" cta_label="Proceed to Checkout" css_class="" />
+{% load paymos_cotton %}
+{% paymos_payment_card_vm invoice=invoice invoice_id=invoice_id status=status amount=amount currency=currency network=network order_amount=order_amount order_currency=order_currency checkout_url=checkout_url expires_at=expires_at paid_late=paid_late is_test=is_test title=title cta_label=cta_label css_class=css_class as vm %}
+<section
+  data-paymos-component="payment-card"
+  data-paymos-status="{{ vm.status_vm.status }}"
+  {% if vm.invoice_id %}data-paymos-invoice-id="{{ vm.invoice_id }}"{% endif %}
+  {% if vm.asset_kind != "unknown" %}data-paymos-asset-kind="{{ vm.asset_kind }}"{% endif %}
+  class="paymos-payment-card{% if vm.css_class %} {{ vm.css_class }}{% endif %}"
+>
+  <header class="paymos-payment-card__header">
+    <h3 class="paymos-payment-card__title">{{ vm.title }}</h3>
+    <span class="paymos-payment-card__status paymos-payment-card__status--{{ vm.status_vm.tone }}">{{ vm.status_vm.label }}</span>
+    {% if vm.is_test %}<span class="paymos-payment-card__env" data-paymos-env="sandbox">Sandbox</span>{% endif %}
+  </header>
+
+  <dl class="paymos-payment-card__details">
+    {% if vm.invoice_id %}
+    <div class="paymos-payment-card__row">
+      <dt>Invoice</dt>
+      <dd>{{ vm.invoice_id }}</dd>
+    </div>
+    {% endif %}
+    {% if vm.amount or vm.currency %}
+    <div class="paymos-payment-card__row">
+      <dt>Amount</dt>
+      <dd>
+        <span>{% if vm.amount %}{{ vm.amount }}{% endif %}{% if vm.amount and vm.currency %} {% endif %}{% if vm.currency %}{{ vm.currency }}{% endif %}</span>
+        {% if vm.asset_label %}
+        <span class="paymos-payment-card__asset-badge" data-paymos-asset-kind="{{ vm.asset_kind }}">{{ vm.asset_label }}</span>
+        {% endif %}
+      </dd>
+    </div>
+    {% endif %}
+    {% if vm.order_amount and vm.order_currency %}
+    <div class="paymos-payment-card__row">
+      <dt>Order total</dt>
+      <dd>{{ vm.order_amount }} {{ vm.order_currency }}</dd>
+    </div>
+    {% endif %}
+    {% if vm.network %}
+    <div class="paymos-payment-card__row">
+      <dt>Network</dt>
+      <dd>
+        <span>{% if vm.network_display_name %}{{ vm.network_display_name }} ({{ vm.network }}){% else %}{{ vm.network }}{% endif %}</span>
+        {% if vm.network_deposit_only %}<span class="paymos-payment-card__deposit-only" data-paymos-deposit-only="true">Deposit only</span>{% endif %}
+      </dd>
+    </div>
+    {% endif %}
+    {% if vm.expires_display %}
+    <div class="paymos-payment-card__row">
+      <dt>Expires</dt>
+      <dd><time datetime="{{ vm.expires_iso }}">{{ vm.expires_display }}</time></dd>
+    </div>
+    {% endif %}
+  </dl>
+
+  {% if vm.paid_late %}
+  <p class="paymos-payment-card__late-note" data-paymos-paid-late="true">Late payment recorded after expiration.</p>
+  {% endif %}
+
+  {% if vm.show_cta %}
+  <div class="paymos-payment-card__actions">
+    <a
+      href="{{ vm.button_vm.href }}"
+      rel="{{ vm.button_vm.rel }}"
+      data-paymos-component="payment-card-cta"
+      class="paymos-checkout-button paymos-checkout-button--primary"
+    >{{ vm.button_vm.label }}</a>
+  </div>
+  {% elif not vm.status_vm.is_terminal %}
+  <div class="paymos-payment-card__actions">
+    <span role="status" aria-disabled="true" data-paymos-disabled="true" class="paymos-checkout-button paymos-checkout-button--disabled">{{ vm.button_vm.error_message }}</span>
+  </div>
+  {% endif %}
+  {% if slot %}<div class="paymos-payment-card__extra">{{ slot }}</div>{% endif %}
+</section>

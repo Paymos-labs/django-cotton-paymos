@@ -1,0 +1,10 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+include SECURITY.md
+include pyproject.toml
+include .gitattributes
+include src/django_cotton_paymos/py.typed
+recursive-include src/django_cotton_paymos/templates *.html
+include tests/fixtures/contract.json
+recursive-include tests *.py

@@ -1,0 +1,22 @@
+<c-vars invoice_id="" checkout_url="" label="Pay with Paymos" :short="False" :new_tab="False" :disabled="False" variant="primary" css_class="" />
+{% load paymos_cotton %}
+{% paymos_checkout_button_vm invoice_id=invoice_id checkout_url=checkout_url label=label short=short new_tab=new_tab disabled=disabled variant=variant css_class=css_class as vm %}
+{% if vm.is_valid %}
+<a
+  href="{{ vm.href }}"
+  rel="{{ vm.rel }}"
+  {% if vm.target %}target="{{ vm.target }}"{% endif %}
+  data-paymos-component="checkout-button"
+  data-paymos-variant="{{ vm.variant }}"
+  {% if vm.invoice_id %}data-paymos-invoice-id="{{ vm.invoice_id }}"{% endif %}
+  class="paymos-checkout-button paymos-checkout-button--{{ vm.variant }}{% if vm.css_class %} {{ vm.css_class }}{% endif %}"
+>{% if slot %}{{ slot }}{% else %}{{ vm.label }}{% endif %}</a>
+{% else %}
+<span
+  role="status"
+  aria-disabled="true"
+  data-paymos-component="checkout-button"
+  data-paymos-disabled="true"
+  class="paymos-checkout-button paymos-checkout-button--disabled{% if vm.css_class %} {{ vm.css_class }}{% endif %}"
+>{{ vm.error_message|default:vm.label }}</span>
+{% endif %}

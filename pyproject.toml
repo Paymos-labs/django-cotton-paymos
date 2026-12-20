@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-cotton-paymos"
+version = "1.0.0"
+description = "XSS-hardened Django Cotton component library and zero-dependency Python 3.10+ webhook/API toolkit for Paymos Merchant API v1"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+  { name = "Paymos Labs", email = "support@paymos.io" },
+]
+keywords = [
+  "django",
+  "django-cotton",
+  "paymos",
+  "payments",
+  "crypto",
+  "stablecoins",
+  "usdt",
+  "usdc",
+  "xaut",
+  "webhooks",
+  "hmac",
+  "rfc9457",
+  "ssrf",
+  "xss",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Framework :: Django",
+  "Framework :: Django :: 4.2",
+  "Framework :: Django :: 5.0",
+  "Framework :: Django :: 5.1",
+  "Framework :: Django :: 5.2",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Security :: Cryptography",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+django = [
+  "Django>=4.2,<6",
+  "django-cotton>=2.0",
+]
+dev = [
+  "Django>=4.2,<6",
+  "django-cotton>=2.0",
+  "pytest>=8.0.0",
+  "pyflakes>=3.2.0",
+  "build>=1.2.1",
+  "twine>=6.1.0",
+]
+
+[project.urls]
+Homepage = "https://paymos.io"
+Documentation = "https://paymos.io/docs/overview"
+Repository = "https://github.com/Paymos-labs/django-cotton-paymos"
+Issues = "https://github.com/Paymos-labs/django-cotton-paymos/issues"
+Changelog = "https://github.com/Paymos-labs/django-cotton-paymos/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+django_cotton_paymos = [
+  "py.typed",
+  "templates/cotton/paymos/*.html",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

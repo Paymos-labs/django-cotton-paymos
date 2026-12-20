@@ -1,0 +1,23 @@
+<c-vars :invoice="None" status="" amount="" currency="" network="" invoice_id="" :paid_late="False" :is_test="False" css_class="" />
+{% load paymos_cotton %}
+{% paymos_invoice_status_vm invoice=invoice status=status amount=amount currency=currency network=network invoice_id=invoice_id paid_late=paid_late is_test=is_test css_class=css_class as vm %}
+<div
+  role="status"
+  data-paymos-component="invoice-status"
+  data-paymos-status="{{ vm.status }}"
+  data-paymos-category="{{ vm.category }}"
+  data-paymos-tone="{{ vm.tone }}"
+  {% if vm.invoice_id %}data-paymos-invoice-id="{{ vm.invoice_id }}"{% endif %}
+  class="paymos-invoice-status paymos-invoice-status--{{ vm.tone }}{% if vm.css_class %} {{ vm.css_class }}{% endif %}"
+>
+  <span class="paymos-invoice-status__badge">{{ vm.label }}</span>
+  {% if vm.is_test %}<span class="paymos-invoice-status__env" data-paymos-env="sandbox">Sandbox</span>{% endif %}
+  {% if vm.paid_late %}<span class="paymos-invoice-status__late" data-paymos-paid-late="true">Late payment received</span>{% endif %}
+  {% if vm.amount or vm.currency %}
+  <span class="paymos-invoice-status__amount">{% if vm.amount %}{{ vm.amount }}{% endif %}{% if vm.amount and vm.currency %} {% endif %}{% if vm.currency %}{{ vm.currency }}{% endif %}</span>
+  {% endif %}
+  {% if vm.is_gold_backed %}<span class="paymos-invoice-status__asset-kind" data-paymos-asset-kind="gold_backed">Gold-backed</span>{% endif %}
+  {% if vm.network %}
+  <span class="paymos-invoice-status__network" data-paymos-network="{{ vm.network }}">{% if vm.network_display_name %}{{ vm.network_display_name }} ({{ vm.network }}){% else %}{{ vm.network }}{% endif %}</span>
+  {% endif %}
+</div>

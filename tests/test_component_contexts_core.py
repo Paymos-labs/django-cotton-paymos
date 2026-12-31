@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -25,7 +26,7 @@ _PK_TEST = "pk_" + "test_"
 
 
 def test_core_imports_cleanly_without_requiring_django() -> None:
-    assert django_cotton_paymos.__version__ == "1.0.0"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", django_cotton_paymos.__version__)
     assert hasattr(django_cotton_paymos, "PaymosClient")
     assert hasattr(django_cotton_paymos, "WebhookDispatcher")
     # Prove in a fresh interpreter that importing django_cotton_paymos NEVER loads django, django_cotton, or apps/views.

@@ -2,6 +2,12 @@
 
 All notable changes to `django-cotton-paymos` are documented in this file.
 
+## [Unreleased]
+
+## [1.0.1] - 2026-12-31
+
+- fix(ecosystem): align mirror keys with repo names and fix conformance/version tests in 5 mirrors
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

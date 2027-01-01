@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "django-cotton-paymos"
-version = "1.0.2"
+version = "1.0.3"
 description = "XSS-hardened Django Cotton component library and zero-dependency Python 3.10+ webhook/API toolkit for Paymos Merchant API v1"
 readme = "README.md"
 license = "MIT"
